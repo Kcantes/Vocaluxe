@@ -1,8 +1,7 @@
 # Build, test and release Vocaluxe (replaces appveyor.yml)
 #
 # - pull requests:          build + test x64/x86, ZIPs (with the .NET runtime included) as workflow artifacts
-#                           (installer only with "[build installer]" in the latest commit message)
-# - push to develop:        + installers, "Nightly" tag/release is moved to this commit
+# - push to develop:        "Nightly" tag/release is moved to this commit
 # - push of any other tag:  + GitHub release for that tag (prerelease if the tag contains alpha/beta/rc)
 # - releases:               only in Kcantes/Vocaluxe, other forks build + test only. Artifacts of all forks get the
 #                           "_non-official-by-<owner>" suffix
@@ -51,7 +50,6 @@ jobs:
       matrix:
         platform: [x64, x86]
     env:
-      # keep the version written by winPreBuild.ps1 in AssemblyInfo.cs (the installer build needs it too)
       VOCALUXE_SKIP_POSTBUILD: true
     steps:
       - name: Configure git
@@ -93,7 +91,6 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           ARCH: ${{ matrix.platform }}
         run: |
           $mainRepo = $Env:REPOSITORY -eq 'Vocaluxe/Vocaluxe'
@@ -119,21 +116,11 @@ jobs:
           }
           $suffix = if ($mainRepo) { '' } else { "_non-official-by-$Env:OWNER" }
 
-          # Installer: always, except for pull requests without "[build installer]" in the latest commit message
-          $installer = $true
-          if ($isPR) {
-              $message = git log -1 --format=%B $Env:PR_HEAD_SHA
-              $installer = [bool]($message -match '\[build installer\]')
-          }
-
           Write-Host "Version:   $version"
           Write-Host "Name:      $name$suffix"
-          Write-Host "Installer: $installer"
 
           "GIT_VERSION_TAG=$version" >> $Env:GITHUB_ENV
           "zip=Vocaluxe_${name}_Windows_$($Env:ARCH)$suffix.zip" >> $Env:GITHUB_OUTPUT
-          "installer-name=Vocaluxe_${name}_Windows_$($Env:ARCH)${suffix}_Installer.exe" >> $Env:GITHUB_OUTPUT
-          "installer=$($installer.ToString().ToLower())" >> $Env:GITHUB_OUTPUT
 
       - name: Download theme videos
         continue-on-error: true
@@ -162,6 +149,11 @@ jobs:
           name: test-results
           path: TestResults/*.trx
           if-no-files-found: ignore
+
+      - name: Test portable update installation
+        if: matrix.platform == 'x64'
+        shell: powershell
+        run: ./Tests/PortableUpdate/Test-PortableUpdate.ps1
 
       - name: Test report
         # needs "checks: write", which pull requests from forks don't get
@@ -221,24 +213,14 @@ jobs:
           Pop-Location
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Build installer
-        # own build in the InstallerWin configuration (user data in Documents\Vocaluxe), so it runs after the ZIP
-        if: steps.vars.outputs.installer == 'true'
+      - name: Add portable updater to release ZIP
+        if: github.repository == 'Kcantes/Vocaluxe' && github.event_name == 'push' && (github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags/'))
         shell: pwsh
         env:
           ARCH: ${{ matrix.platform }}
-          INSTALLER_NAME: ${{ steps.vars.outputs.installer-name }}
+          ZIP: ${{ steps.vars.outputs.zip }}
         run: |
-          if (-not (Get-Command iscc.exe -ErrorAction SilentlyContinue) -and
-              -not (Get-ChildItem ${env:ProgramFiles(x86)}, $env:ProgramFiles -Directory -Filter 'Inno Setup *' -ErrorAction SilentlyContinue)) {
-              choco install innosetup -y --no-progress
-              if ($LASTEXITCODE -ne 0) { throw 'Installing Inno Setup failed' }
-          }
-          ./Installer/build-installer.ps1 -Platform $Env:ARCH -SkipThemeVideos -KeepLibs
-          # same naming as the ZIP: tag name (e.g. "Nightly", "0.5.0") or branch name as fallback
-          $setup = Get-ChildItem "./Installer/Setup Files/*_Windows_$($Env:ARCH)_Installer.exe" | Select-Object -First 1
-          if (-not $setup) { throw 'No setup was created' }
-          Copy-Item $setup.FullName "dist/$Env:INSTALLER_NAME"
+          ./.build/packPortableUpdate.ps1 -Archive "dist/$Env:ZIP" -Architecture $Env:ARCH
 
       - name: Upload build
         uses: actions/upload-artifact@v7
@@ -576,7 +558,8 @@ jobs:
           gh api -X PATCH "repos/$GH_REPO/git/refs/tags/Nightly" -f sha="$GITHUB_SHA" -F force=true \
             || gh api -X POST "repos/$GH_REPO/git/refs" -f ref=refs/tags/Nightly -f sha="$GITHUB_SHA"
           gh release create Nightly dist/* --verify-tag --prerelease \
-            --title "Latest Nightly build" --notes "$GITHUB_SHA"
+            --title "Latest Nightly build" \
+            --notes "$(printf '%s\n\n<!-- vocaluxe-build: %s.%s -->' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")"
 
       - name: Tag release
         if: startsWith(github.ref, 'refs/tags/')

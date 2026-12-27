@@ -39,6 +39,17 @@ Supported Operating Systems / Requirements:
 You can download precompiled binaries for Windows, macOS and Linux (Flatpak) here:
 https://github.com/Kcantes/Vocaluxe/releases
 
+### Windows portable updates
+
+Windows portable release ZIPs check GitHub for updates on startup. Nightly builds follow the
+Nightly release; stable builds follow stable releases. Updates keep your settings, song
+folders, profiles, playlists, scores and other user files in place. Vocaluxe restarts when
+the update finishes. If GitHub is unreachable, startup continues with the installed version.
+
+Older ZIPs without the updater need a one-time manual upgrade to an update-enabled ZIP.
+To opt out, create an empty `Vocaluxe.NoAutoUpdate` file next to `Vocaluxe.exe`. A failed
+installation is logged in `Vocaluxe.Update.log`. The installer is no longer built by release CI.
+
 ## 3. Contributing
 You want to fix a bug or add a cool new feature to Vocaluxe? Awesome!
 Check out [milestones](https://github.com/Kcantes/Vocaluxe/milestones) or our [Game Design Document](https://github.com/Kcantes/Vocaluxe/blob/develop/Vocaluxe/Doc/GameDesignDocumentVocaluxe.md)!

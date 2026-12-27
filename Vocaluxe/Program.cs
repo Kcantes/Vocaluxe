@@ -83,10 +83,6 @@ namespace Vocaluxe
                 COSFunctions.AddEnvironmentPath(path);
             }
 
-            // Make sure SQLitePCL is initialized before any DB usage
-            Batteries_V2.Init();
-
-
             // Close program if there is another instance running
             if (!_EnsureSingleInstance())
             {
@@ -124,6 +120,17 @@ namespace Vocaluxe
                     CSettings.GetFullVersionText(),
                     CReporter.ShowReporterFunc,
                     ELogLevel.Information);
+
+#if WIN && !INSTALLER
+                if (!CWindowsPortableUpdate.RestoreArguments(ref args) && CWindowsPortableUpdate.TryStart(CSettings.ProgramFolder, _MutexName, args))
+                {
+                    CLog.Close();
+                    Environment.Exit(0);
+                }
+#endif
+
+                // Make sure SQLitePCL is initialized before any DB usage
+                Batteries_V2.Init();
 
                 if (!CProgrammHelper.CheckRequirements())
                 {
@@ -751,7 +758,8 @@ namespace Vocaluxe
             }
         }
 
-        private static readonly Mutex _Mutex = new Mutex(false, CSettings.ProgramName + "-SingleInstanceMutex");
+        private static readonly string _MutexName = CSettings.ProgramName + "-SingleInstanceMutex";
+        private static readonly Mutex _Mutex = new Mutex(false, _MutexName);
 
         private static bool _EnsureSingleInstance()
         {
