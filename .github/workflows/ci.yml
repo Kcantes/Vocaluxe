@@ -2,6 +2,7 @@
 #
 # - pull requests:          build + test x64/x86, ZIPs (with the .NET runtime included) as workflow artifacts
 # - push to develop:        "Nightly" tag/release is moved to this commit
+# - manual run on develop:  publish Nightly only if requested
 # - push of any other tag:  + GitHub release for that tag (prerelease if the tag contains alpha/beta/rc)
 # - releases:               only in Kcantes/Vocaluxe, other forks build + test only. Artifacts of all forks get the
 #                           "_non-official-by-<owner>" suffix
@@ -22,6 +23,11 @@ on:
       - '!Nightly' # moved by this workflow itself
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_nightly:
+        description: 'Publish the Nightly release (develop branch only)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -91,6 +97,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PUBLISH_NIGHTLY: ${{ github.ref == 'refs/heads/develop' && (github.event_name == 'push' || inputs.publish_nightly == true) }}
           ARCH: ${{ matrix.platform }}
         run: |
           $mainRepo = $Env:REPOSITORY -eq 'Vocaluxe/Vocaluxe'
@@ -110,7 +117,7 @@ jobs:
               # tag name (e.g. "0.5.0") or branch name as fallback, like on AppVeyor
               $name = $Env:REF_NAME -replace '[^A-Za-z0-9._-]', '-'
               # develop builds are published as the Nightly release
-              if ($Env:EVENT_NAME -eq 'push' -and $Env:REF_NAME -eq 'develop') {
+              if ($Env:PUBLISH_NIGHTLY -eq 'true') {
                   $name = 'Nightly'
               }
           }
@@ -214,7 +221,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Add portable updater to release ZIP
-        if: github.repository == 'Kcantes/Vocaluxe' && github.event_name == 'push' && (github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags/'))
+        if: >-
+          github.repository == 'Kcantes/Vocaluxe' &&
+          ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) ||
+           (github.ref == 'refs/heads/develop' && (github.event_name == 'push' || inputs.publish_nightly == true)))
         shell: pwsh
         env:
           ARCH: ${{ matrix.platform }}
@@ -326,6 +336,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PUBLISH_NIGHTLY: ${{ github.ref == 'refs/heads/develop' && (github.event_name == 'push' || inputs.publish_nightly == true) }}
         run: |
           # same naming as the Windows and macOS builds. "x64" must be the 4th part: www.vocaluxe.org finds the
           # Linux download by it.
@@ -333,7 +344,7 @@ jobs:
             name="PR$PR_NUMBER"
           else
             name=$(printf '%s' "$REF_NAME" | tr -c 'A-Za-z0-9._-' '-')
-            if [ "$EVENT_NAME" = push ] && [ "$REF_NAME" = develop ]; then
+            if [ "$PUBLISH_NIGHTLY" = true ]; then
               name=Nightly
             fi
           fi
@@ -448,6 +459,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PUBLISH_NIGHTLY: ${{ github.ref == 'refs/heads/develop' && (github.event_name == 'push' || inputs.publish_nightly == true) }}
         run: |
           # same version and naming as the Windows build
           if [ "$EVENT_NAME" = pull_request ]; then
@@ -456,7 +468,7 @@ jobs:
           else
             version=$(git describe --long --tags --exclude Nightly 2>/dev/null || echo 0.0.0-na-notversioned)
             name=${REF_NAME//[^A-Za-z0-9._-]/-}
-            if [ "$EVENT_NAME" = push ] && [ "$REF_NAME" = develop ]; then
+            if [ "$PUBLISH_NIGHTLY" = true ]; then
               name=Nightly
             fi
           fi
@@ -512,8 +524,9 @@ jobs:
     # the Windows builds are required, a failed macOS or Flatpak build doesn't stop the release
     if: >-
       !cancelled() && needs.build.result == 'success' &&
-      github.repository == 'Kcantes/Vocaluxe' && github.event_name == 'push' &&
-      (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/develop')
+      github.repository == 'Kcantes/Vocaluxe' &&
+      ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) ||
+       (github.ref == 'refs/heads/develop' && (github.event_name == 'push' || inputs.publish_nightly == true)))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

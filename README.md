@@ -50,6 +50,11 @@ Older ZIPs without the updater need a one-time manual upgrade to an update-enabl
 To opt out, create an empty `Vocaluxe.NoAutoUpdate` file next to `Vocaluxe.exe`. A failed
 installation is logged in `Vocaluxe.Update.log`. The installer is no longer built by release CI.
 
+To publish Nightly manually, open [Actions → CI](https://github.com/Kcantes/Vocaluxe/actions/workflows/ci.yml),
+choose **Run workflow** on `develop`, and select **Publish the Nightly release**. On a new fork,
+enable Actions first. After the Windows build and release job succeed, download the ZIP from
+the [Nightly release](https://github.com/Kcantes/Vocaluxe/releases/tag/Nightly).
+
 ## 3. Contributing
 You want to fix a bug or add a cool new feature to Vocaluxe? Awesome!
 Check out [milestones](https://github.com/Kcantes/Vocaluxe/milestones) or our [Game Design Document](https://github.com/Kcantes/Vocaluxe/blob/develop/Vocaluxe/Doc/GameDesignDocumentVocaluxe.md)!
