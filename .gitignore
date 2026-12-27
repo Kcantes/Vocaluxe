@@ -84,14 +84,10 @@ tx.exe
 *.DotSettings
 .DS_Store
 
-# macOS build
+# Native build output
 *.o
-PitchTracker/libPitchTracker.dylib
 PitchTracker/libPitchTracker.dll.so
-GstreamerSharpGlue/*.dylib
 GstreamerSharpGlue/*.so
-/MacOS/Build
-/MacOS/Dependencies
 __pycache__/
 
 # Flatpak build (Flatpak/build.sh)

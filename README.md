@@ -29,14 +29,12 @@ Supported Operating Systems / Requirements:
     The installer installs both runtimes automatically, the portable version (ZIP) already contains them
     (folder "dotnet"), so nothing has to be installed for it.
   - Graphics card with OpenGL 3.3 or Direct3D 11 (feature level 10.0) support
-  - macOS 14 (Sonoma) or later on a Mac with Apple Silicon (M1 or newer). The app is not signed by Apple and must be allowed
-    by the user before the first start.
   - Linux (x64) as Flatpak. Flatpak must be installed, the Flatpak contains everything else. Webcams are not supported
     on Linux yet.
 
 
 ## 2. Download
-You can download precompiled binaries for Windows, macOS and Linux (Flatpak) here:
+You can download precompiled binaries for Windows and Linux (Flatpak) here:
 https://github.com/Kcantes/Vocaluxe/releases
 
 ### Windows portable updates
@@ -63,8 +61,6 @@ Check out [milestones](https://github.com/Kcantes/Vocaluxe/milestones) or our [G
 Building Vocaluxe is easy:
 Just follow the guide on our wiki to clone the repository and create your own Vocaluxe build:
 [HowToBuildWin.md](HowToBuildWin.md)
-
-For macOS (Apple Silicon) see [HowToBuildMac.md](HowToBuildMac.md).
 
 For Linux (x64) and the Flatpak see [HowToBuildLinux.md](HowToBuildLinux.md).
 

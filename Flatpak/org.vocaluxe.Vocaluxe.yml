@@ -112,7 +112,7 @@ modules:
       # before each build. Git ignores them.
       - nuget-sources.json
       - npm-sources.json
-      # The videos of the theme "Vocaluxe 2024". The Windows and macOS builds add the same videos (see ci.yml).
+      # The videos of the theme "Vocaluxe 2024". The Windows builds add the same videos (see ci.yml).
       - type: archive
         url: https://github.com/Vocaluxe/VocaluxeDependencies/raw/4c2f7a634156ca356998c6dd42ffe653586615ed/zips/themes/vocaluxe.themes.vocaluxe-2024.video-part1.zip
         sha256: 82db5ea81f1171eba70e31466339c7ef2a64637ca3d25f5faac5af8a312f4085

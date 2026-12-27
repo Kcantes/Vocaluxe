@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Configurations>DebugWin;ReleaseWin;InstallerWin;DebugLinux;ReleaseLinux;DebugMac;ReleaseMac</Configurations>
+    <Configurations>DebugWin;ReleaseWin;InstallerWin;DebugLinux;ReleaseLinux</Configurations>
     <Platforms>AnyCPU;x86;x64;arm64</Platforms>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
@@ -41,9 +41,6 @@
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.EndsWith('Linux'))">
     <DefineConstants>$(DefineConstants);LINUX</DefineConstants>
-  </PropertyGroup>
-  <PropertyGroup Condition="$(Configuration.EndsWith('Mac'))">
-    <DefineConstants>$(DefineConstants);MAC</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'InstallerWin'">
     <DefineConstants>$(DefineConstants);INSTALLER</DefineConstants>

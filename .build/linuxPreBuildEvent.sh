@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes the version into Properties/AssemblyInfo.cs before the build (Linux, see winPreBuild.ps1 and macPreBuildEvent.sh).
+# Writes the version into Properties/AssemblyInfo.cs before the build (Linux, see winPreBuild.ps1).
 # Without GIT_VERSION_TAG and without a git tag (for example in a source archive), the version is 0.0.0-na-notversioned.
 PROJECT=$1
 cd "$PROJECT" || exit 1
@@ -32,7 +32,7 @@ rc*)
     ;;
 esac
 
-# e.g. "0.4." -> "Blue Sunrise" (the same key as in macPreBuildEvent.sh)
+# e.g. "0.4." -> "Blue Sunrise" (the same key as in winPreBuild.ps1)
 versionKey=$(echo "$shortVersion" | sed -E 's/^([0-9]+\.[0-9]+\.).*/\1/')
 versionName=$(grep -oP "\"${versionKey}\" *: *\"\K([^\"]+)(?=\")" ../.build/versionNames.json)
 fullVersionName="Vocaluxe $([ "$versionName" = "" ] && echo "" || echo "'$versionName' ")$shortVersion ($arch) $([ "$releaseType" = "Release" ] && echo "" || echo "$releaseType ")($version)"
