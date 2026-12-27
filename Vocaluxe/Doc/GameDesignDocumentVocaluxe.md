@@ -1,4 +1,4 @@
-<img alt="Vocaluxe Logo" src="https://github.com/Vocaluxe/Vocaluxe/blob/develop/Output/Themes/Vocaluxe%202024/LogoMain.png" width=500/>
+<img alt="Vocaluxe Logo" src="https://github.com/Kcantes/Vocaluxe/blob/develop/Output/Themes/Vocaluxe%202024/LogoMain.png" width=500/>
 
 # Concept and Game Design Document
 
@@ -321,10 +321,10 @@ How should the game look & Sound? Even if players can customize the look of the 
 * Background Music: **calm, motivating, pop**
 * Avatars: **Realistic with an animelike western style (3:2)**
 
-<img alt="style-example-01" src="https://github.com/vocaluxe/vocaluxe/blob/main/Vocaluxe/Doc/Moodboard/style-example-01.png" width=400/>
-<img alt="style-example-01" src="https://github.com/vocaluxe/vocaluxe/blob/main/Vocaluxe/Doc/Moodboard/style-example-02.png" width=400/>
-<img alt="style-example-01" src="https://github.com/vocaluxe/vocaluxe/blob/main/Vocaluxe/Doc/Moodboard/style-example-03.png" width=400/>
-<img alt="style-example-01" src="https://github.com/vocaluxe/vocaluxe/blob/main/Vocaluxe/Doc/Moodboard/style-example-04.png" width=400/>
+<img alt="style-example-01" src="https://github.com/Kcantes/Vocaluxe/blob/develop/Vocaluxe/Doc/Moodboard/style-example-01.png" width=400/>
+<img alt="style-example-01" src="https://github.com/Kcantes/Vocaluxe/blob/develop/Vocaluxe/Doc/Moodboard/style-example-02.png" width=400/>
+<img alt="style-example-01" src="https://github.com/Kcantes/Vocaluxe/blob/develop/Vocaluxe/Doc/Moodboard/style-example-03.png" width=400/>
+<img alt="style-example-01" src="https://github.com/Kcantes/Vocaluxe/blob/develop/Vocaluxe/Doc/Moodboard/style-example-04.png" width=400/>
 
 # TEAM
 

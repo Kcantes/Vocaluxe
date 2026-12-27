@@ -84,12 +84,12 @@ modules:
       # A tag links to its GitHub release. A build between two tags links to the list of commits.
       - |
         if version=$(git describe --exact-match --tags --exclude Nightly 2>/dev/null); then
-          url=https://github.com/Vocaluxe/Vocaluxe/releases/tag/$version
+          url=https://github.com/Kcantes/Vocaluxe/releases/tag/$version
           type=stable
           if echo "$version" | grep -qiE 'alpha|beta|rc'; then type=development; fi
         else
           version=$(git describe --tags --exclude Nightly 2>/dev/null || echo 0.0.0-na-notversioned)
-          url=https://github.com/Vocaluxe/Vocaluxe/commits/$(git rev-parse HEAD 2>/dev/null || echo develop)
+          url=https://github.com/Kcantes/Vocaluxe/commits/$(git rev-parse HEAD 2>/dev/null || echo develop)
           type=snapshot
         fi
         date=$(git log -1 --format=%cs 2>/dev/null || date +%F)

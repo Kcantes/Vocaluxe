@@ -1,11 +1,11 @@
-![Vocaluxe Logo](https://raw.githubusercontent.com/Vocaluxe/Vocaluxe/develop/Output/Graphics/Logo.png)
+![Vocaluxe Logo](https://raw.githubusercontent.com/Kcantes/Vocaluxe/develop/Output/Graphics/Logo.png)
 
-[![CI](https://github.com/Vocaluxe/Vocaluxe/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Vocaluxe/Vocaluxe/actions/workflows/ci.yml?query=branch%3Adevelop)
-[![Nightly build](https://img.shields.io/badge/nightly%20build-latest-blue.svg)](https://vocaluxe.org/#download)
-[![Latest stable release](https://img.shields.io/github/release/vocaluxe/Vocaluxe.svg?label=stable%20release)](https://vocaluxe.org/#download)
-[![Known bugs](https://img.shields.io/github/issues-raw/vocaluxe/vocaluxe/bug.svg?label=known%20bugs)](https://github.com/Vocaluxe/Vocaluxe/labels/bug)
-[![Feature requests](https://img.shields.io/github/issues-raw/vocaluxe/vocaluxe/feature%20request.svg?label=feature%20requests&colorB=007ec6)](https://github.com/Vocaluxe/Vocaluxe/labels/feature%20request)
-[![License](https://img.shields.io/badge/licence-GPLv3-blue.svg)](https://github.com/Vocaluxe/Vocaluxe/blob/develop/LICENSE.txt)
+[![CI](https://github.com/Kcantes/Vocaluxe/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Kcantes/Vocaluxe/actions/workflows/ci.yml?query=branch%3Adevelop)
+[![Nightly build](https://img.shields.io/badge/nightly%20build-latest-blue.svg)](https://github.com/Kcantes/Vocaluxe/releases/tag/Nightly)
+[![Latest stable release](https://img.shields.io/github/release/Kcantes/Vocaluxe.svg?label=stable%20release)](https://github.com/Kcantes/Vocaluxe/releases)
+[![Known bugs](https://img.shields.io/github/issues-raw/Kcantes/Vocaluxe/bug.svg?label=known%20bugs)](https://github.com/Kcantes/Vocaluxe/labels/bug)
+[![Feature requests](https://img.shields.io/github/issues-raw/Kcantes/Vocaluxe/feature%20request.svg?label=feature%20requests&colorB=007ec6)](https://github.com/Kcantes/Vocaluxe/labels/feature%20request)
+[![License](https://img.shields.io/badge/licence-GPLv3-blue.svg)](https://github.com/Kcantes/Vocaluxe/blob/develop/LICENSE.txt)
 
 [1. About](#1-about)
 [2. Download](#2-download)
@@ -37,11 +37,11 @@ Supported Operating Systems / Requirements:
 
 ## 2. Download
 You can download precompiled binaries for Windows, macOS and Linux (Flatpak) here:
-https://vocaluxe.org/#download
+https://github.com/Kcantes/Vocaluxe/releases
 
 ## 3. Contributing
 You want to fix a bug or add a cool new feature to Vocaluxe? Awesome!
-Check out [milestones](https://github.com/Vocaluxe/Vocaluxe/milestones) or our [Game Design Document](https://github.com/Vocaluxe/Vocaluxe/blob/develop/Vocaluxe/Doc/GameDesignDocumentVocaluxe.md)!
+Check out [milestones](https://github.com/Kcantes/Vocaluxe/milestones) or our [Game Design Document](https://github.com/Kcantes/Vocaluxe/blob/develop/Vocaluxe/Doc/GameDesignDocumentVocaluxe.md)!
 
 ### Build Vocaluxe
 Building Vocaluxe is easy:
@@ -62,13 +62,13 @@ http://nvie.com/posts/a-successful-git-branching-model/
 
 ### Questions
 You have a problem or a question implementing your change?
-Just [open an issue](https://github.com/Vocaluxe/Vocaluxe/issues/new) or mention `@Vocaluxe` in a comment on GitHub.
+Just [open an issue](https://github.com/Kcantes/Vocaluxe/issues/new) or mention `@Kcantes` in a comment on GitHub.
 
 ## 4. Help & Support
 General FAQ: https://www.open-music-games.org/help/frequently-asked-questions
 Discord Help Desk: https://discord.gg/tNEXZw2QJX
 Homepage:   https://vocaluxe.org/
 GitHub Wiki:    https://github.com/Vocaluxe/Vocaluxe/wiki
-GitHub Issues Tracker:  https://github.com/Vocaluxe/Vocaluxe/issues
+GitHub Issues Tracker:  https://github.com/Kcantes/Vocaluxe/issues
 Translations:   https://www.transifex.com/projects/p/vocaluxe/
 Song-Database (USDB):   http://usdb.animux.de/

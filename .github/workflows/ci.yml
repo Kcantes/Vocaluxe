@@ -4,7 +4,8 @@
 #                           (installer only with "[build installer]" in the latest commit message)
 # - push to develop:        + installers, "Nightly" tag/release is moved to this commit
 # - push of any other tag:  + GitHub release for that tag (prerelease if the tag contains alpha/beta/rc)
-# - forks:                  build + test only, artifacts get the "_non-official-by-<owner>" suffix
+# - releases:               only in Kcantes/Vocaluxe, other forks build + test only. Artifacts of all forks get the
+#                           "_non-official-by-<owner>" suffix
 # - macOS (Apple Silicon):  app as disk image (DMG), published with the Windows builds; pull requests build it only with
 #                           "[build mac]" in the latest commit message (macOS runners are often busy)
 # - Linux (x64):            build + test only, no artifacts (see HowToBuildLinux.md)
@@ -111,8 +112,8 @@ jobs:
               }
               # tag name (e.g. "0.5.0") or branch name as fallback, like on AppVeyor
               $name = $Env:REF_NAME -replace '[^A-Za-z0-9._-]', '-'
-              # develop builds of the main repo are published as the Nightly release
-              if ($mainRepo -and $Env:EVENT_NAME -eq 'push' -and $Env:REF_NAME -eq 'develop') {
+              # develop builds are published as the Nightly release
+              if ($Env:EVENT_NAME -eq 'push' -and $Env:REF_NAME -eq 'develop') {
                   $name = 'Nightly'
               }
           }
@@ -131,7 +132,7 @@ jobs:
 
           "GIT_VERSION_TAG=$version" >> $Env:GITHUB_ENV
           "zip=Vocaluxe_${name}_Windows_$($Env:ARCH)$suffix.zip" >> $Env:GITHUB_OUTPUT
-          "installer-name=Vocaluxe_${name}_Windows_$($Env:ARCH)$suffix_Installer.exe" >> $Env:GITHUB_OUTPUT
+          "installer-name=Vocaluxe_${name}_Windows_$($Env:ARCH)${suffix}_Installer.exe" >> $Env:GITHUB_OUTPUT
           "installer=$($installer.ToString().ToLower())" >> $Env:GITHUB_OUTPUT
 
       - name: Download theme videos
@@ -350,7 +351,7 @@ jobs:
             name="PR$PR_NUMBER"
           else
             name=$(printf '%s' "$REF_NAME" | tr -c 'A-Za-z0-9._-' '-')
-            if [ "$REPOSITORY" = Vocaluxe/Vocaluxe ] && [ "$EVENT_NAME" = push ] && [ "$REF_NAME" = develop ]; then
+            if [ "$EVENT_NAME" = push ] && [ "$REF_NAME" = develop ]; then
               name=Nightly
             fi
           fi
@@ -473,7 +474,7 @@ jobs:
           else
             version=$(git describe --long --tags --exclude Nightly 2>/dev/null || echo 0.0.0-na-notversioned)
             name=${REF_NAME//[^A-Za-z0-9._-]/-}
-            if [ "$REPOSITORY" = Vocaluxe/Vocaluxe ] && [ "$EVENT_NAME" = push ] && [ "$REF_NAME" = develop ]; then
+            if [ "$EVENT_NAME" = push ] && [ "$REF_NAME" = develop ]; then
               name=Nightly
             fi
           fi
@@ -529,13 +530,12 @@ jobs:
     # the Windows builds are required, a failed macOS or Flatpak build doesn't stop the release
     if: >-
       !cancelled() && needs.build.result == 'success' &&
-      github.repository == 'Vocaluxe/Vocaluxe' && github.event_name == 'push' &&
+      github.repository == 'Kcantes/Vocaluxe' && github.event_name == 'push' &&
       (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write # tags and releases
-      pages: write # rebuild of www.vocaluxe.org
     concurrency:
       group: release-${{ github.ref }}
       cancel-in-progress: false
@@ -590,8 +590,3 @@ jobs:
             gh release create "$REF_NAME" dist/* --verify-tag $prerelease \
               --title "$REF_NAME" --notes "$GITHUB_SHA"
           fi
-
-      - name: Update website
-        # www.vocaluxe.org (gh-pages) shows the release downloads
-        continue-on-error: true
-        run: gh api -X POST "repos/$GH_REPO/pages/builds"

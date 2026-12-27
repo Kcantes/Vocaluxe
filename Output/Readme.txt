@@ -183,7 +183,7 @@ Score and highscore screen
 = 5. Help & Suppport            =
 =================================
 Vocaluxe Homepage:		https://vocaluxe.org
-Bug Tracker:			https://github.com/Vocaluxe/Vocaluxe/issues
+Bug Tracker:			https://github.com/Kcantes/Vocaluxe/issues
 Translations:			https://www.transifex.com/projects/p/vocaluxe/
 GitHub Wiki:			https://github.com/Vocaluxe/Vocaluxe/wiki
 Song-DataBase (USDB):	http://usdb.animux.de/
@@ -192,5 +192,5 @@ Song-DataBase (USDB):	http://usdb.animux.de/
 =================================
 = 6. Source Code                =
 =================================
-Source Code (GitHub):		https://github.com/Vocaluxe/Vocaluxe
+Source Code (GitHub):		https://github.com/Kcantes/Vocaluxe
 SF.Net Page (outdated):		http://sourceforge.net/projects/vocaluxe/

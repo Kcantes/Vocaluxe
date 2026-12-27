@@ -8,8 +8,8 @@
 
 ## Clone the repository
 
-The main branch of Vocaluxe is `develop`. Use the URL of the [Vocaluxe repository](https://github.com/Vocaluxe/Vocaluxe) or of your fork:
-`https://github.com/Vocaluxe/Vocaluxe.git`
+The main branch of Vocaluxe is `develop`. Use the URL of the [Vocaluxe repository](https://github.com/Kcantes/Vocaluxe) or of your fork:
+`https://github.com/Kcantes/Vocaluxe.git`
 
 **Method A: Visual Studio**
 * Start Visual Studio and click `Clone a repository` (or `Git` -> `Clone Repository...`)
@@ -19,7 +19,7 @@ The main branch of Vocaluxe is `develop`. Use the URL of the [Vocaluxe repositor
 * Make sure [git](https://git-scm.com/) is installed
 * Open a command line in the folder where git should create the Vocaluxe folder and run:
   ```
-  git clone https://github.com/Vocaluxe/Vocaluxe.git
+  git clone https://github.com/Kcantes/Vocaluxe.git
   ```
 
 ## Build

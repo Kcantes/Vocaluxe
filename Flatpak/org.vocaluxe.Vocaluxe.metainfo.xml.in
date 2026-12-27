@@ -38,10 +38,10 @@
   <launchable type="desktop-id">org.vocaluxe.Vocaluxe.desktop</launchable>
 
   <url type="homepage">https://www.vocaluxe.org</url>
-  <url type="bugtracker">https://github.com/Vocaluxe/Vocaluxe/issues</url>
+  <url type="bugtracker">https://github.com/Kcantes/Vocaluxe/issues</url>
   <url type="help">https://github.com/Vocaluxe/Vocaluxe/wiki</url>
   <url type="translate">https://www.transifex.com/projects/p/vocaluxe/</url>
-  <url type="vcs-browser">https://github.com/Vocaluxe/Vocaluxe</url>
+  <url type="vcs-browser">https://github.com/Kcantes/Vocaluxe</url>
 
   <content_rating type="oars-1.1" />
 
@@ -70,15 +70,15 @@
   <screenshots>
     <screenshot type="default">
       <caption>Song categories with generated covers</caption>
-      <image>https://raw.githubusercontent.com/Vocaluxe/Vocaluxe/23b8841b0aa8e1a2f43feb02d318cdb5dec5f78f/img/posts/release-04_generated_cover.png</image>
+      <image>https://raw.githubusercontent.com/Kcantes/Vocaluxe/23b8841b0aa8e1a2f43feb02d318cdb5dec5f78f/img/posts/release-04_generated_cover.png</image>
     </screenshot>
     <screenshot>
       <caption>Overview of the Challenge party mode</caption>
-      <image>https://raw.githubusercontent.com/Vocaluxe/Vocaluxe/23b8841b0aa8e1a2f43feb02d318cdb5dec5f78f/img/posts/release-04_challenge_mode.png</image>
+      <image>https://raw.githubusercontent.com/Kcantes/Vocaluxe/23b8841b0aa8e1a2f43feb02d318cdb5dec5f78f/img/posts/release-04_challenge_mode.png</image>
     </screenshot>
     <screenshot>
       <caption>Tic-Tac-Toe party mode for two teams</caption>
-      <image>https://raw.githubusercontent.com/Vocaluxe/Vocaluxe/23b8841b0aa8e1a2f43feb02d318cdb5dec5f78f/img/posts/release-04_tic_tac_toe.png</image>
+      <image>https://raw.githubusercontent.com/Kcantes/Vocaluxe/23b8841b0aa8e1a2f43feb02d318cdb5dec5f78f/img/posts/release-04_tic_tac_toe.png</image>
     </screenshot>
   </screenshots>
 
