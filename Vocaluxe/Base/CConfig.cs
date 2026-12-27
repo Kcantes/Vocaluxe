@@ -141,7 +141,11 @@ namespace Vocaluxe.Base
         {
             [DefaultValue(EPlaybackLib.GstreamerSharp)]
             public EPlaybackLib PlayBackLib;
+#if WIN
+            [DefaultValue(ERecordLib.NAudio)]
+#else
             [DefaultValue(ERecordLib.PortAudio)]
+#endif
             public ERecordLib RecordLib;
             [DefaultValue(EBufferSize.B2048)]
             public EBufferSize AudioBufferSize;
@@ -768,64 +772,38 @@ namespace Vocaluxe.Base
         /// </summary>
         public static bool AutoAssignMics()
         {
-            //Look for (usb-)mic
-            //SRecordDevice[] Devices = new SRecordDevice[CRecord.RecordGetDevices().Length];
+            if (Config.Record.MicConfig.Any(assignment => assignment.Channel > 0))
+            {
+                return false;
+            }
+
             var devices = CRecord.GetDevices();
             if (devices == null)
             {
                 return false;
             }
 
-            foreach (var device in devices)
+            var usbMics = devices.Where(device => device.Channels > 0 && Regex.IsMatch(device.Name, "Usb|Wireless", RegexOptions.IgnoreCase))
+                                 .Take(2).ToArray();
+            var first = usbMics.FirstOrDefault() ?? devices.FirstOrDefault(device =>
+                device.Channels > 0 && Regex.IsMatch(device.Name, "Mic|Mik", RegexOptions.IgnoreCase));
+            if (first == null)
             {
-                //Has Device some signal-names in name -> This could be a (usb-)mic
-                if (Regex.IsMatch(device.Name, "Usb|Wireless", RegexOptions.IgnoreCase))
-                {
-                    //Check if there is one or more channels
-                    if (device.Channels >= 2)
-                    {
-                        //Set this device to player 1
-                        Config.Record.MicConfig[0].DeviceName = device.Name;
-                        Config.Record.MicConfig[0].DeviceDriver = device.Driver;
-                        Config.Record.MicConfig[0].Channel = 1;
-                        //Set this device to player 2
-                        Config.Record.MicConfig[1].DeviceName = device.Name;
-                        Config.Record.MicConfig[1].DeviceDriver = device.Driver;
-                        Config.Record.MicConfig[1].Channel = 2;
-
-                        return true;
-                    }
-                }
+                return false;
             }
 
-            //If no usb-mics found -> Look for Devices with "mic" or "mik" 
-            foreach (var device in devices)
+            Config.Record.MicConfig[0] = new SMicConfig(first, 1);
+            if (usbMics.Length == 2)
             {
-                //Has Device some signal-names in name -> This could be a mic
-                if (Regex.IsMatch(device.Name, "Mic|Mik", RegexOptions.IgnoreCase))
-                {
-                    //Check if there is one or more channels
-                    if (device.Channels >= 1)
-                    {
-                        //Set this device to player 1
-                        Config.Record.MicConfig[0].DeviceName = device.Name;
-                        Config.Record.MicConfig[0].DeviceDriver = device.Driver;
-                        Config.Record.MicConfig[0].Channel = 1;
-
-                        if (device.Channels >= 2)
-                        {
-                            //Set this device to player 2
-                            Config.Record.MicConfig[1].DeviceName = device.Name;
-                            Config.Record.MicConfig[1].DeviceDriver = device.Driver;
-                            Config.Record.MicConfig[1].Channel = 2;
-
-                            return true;
-                        }
-                    }
-                }
+                Config.Record.MicConfig[1] = new SMicConfig(usbMics[1], 1);
+            }
+            else if (first.Channels >= 2)
+            {
+                Config.Record.MicConfig[1] = new SMicConfig(first, 2);
             }
 
-            return false;
+            CRecord.ApplyAssignments(devices, Config.Record.MicConfig);
+            return true;
         }
 
         /// <summary>

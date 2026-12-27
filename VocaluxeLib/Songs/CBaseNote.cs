@@ -26,6 +26,7 @@ namespace VocaluxeLib.Songs
     {
         private int _Duration = 1;
         private int _Tone;
+        internal int RawTone => _Tone;
 
         #region Contructors
         protected CBaseNote(CBaseNote note)

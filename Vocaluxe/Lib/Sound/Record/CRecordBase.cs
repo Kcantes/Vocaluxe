@@ -105,9 +105,10 @@ namespace Vocaluxe.Lib.Sound.Record
 
             for (var ch = 0; ch < totalChannels; ++ch)
             {
-                if (device.PlayerChannel[ch] > 0)
+                var player = device.PlayerChannel[ch];
+                if (player > 0)
                 {
-                    _Buffer[device.PlayerChannel[ch] - 1].ProcessNewBuffer(allBuffers[ch]);
+                    _Buffer[player - 1].ProcessNewBuffer(allBuffers[ch]);
                 }
             }
         }

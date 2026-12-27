@@ -15,6 +15,8 @@
 // along with Vocaluxe. If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Vocaluxe.Lib.Sound.Record;
 using Vocaluxe.Lib.Sound.Record.PortAudio;
@@ -50,7 +52,13 @@ namespace Vocaluxe.Base
                     break;
             }
 
-            return _Record.Init();
+            if (!_Record.Init())
+            {
+                return false;
+            }
+
+            GetDevices();
+            return true;
         }
 
         public static void Close()
@@ -125,36 +133,84 @@ namespace Vocaluxe.Base
         public static ReadOnlyCollection<CRecordDevice> GetDevices()
         {
             var devices = _Record.RecordDevices();
-
             if (devices != null)
             {
-                foreach (var device in devices)
-                {
-                    for (var ch = 0; ch < device.Channels; ++ch)
-                    {
-                        device.PlayerChannel[ch] = _GetPlayerFromMicConfig(device.Name, device.Driver, ch + 1);
-                    }
-                }
+                ApplyAssignments(devices, CConfig.Config.Record.MicConfig);
+            }
 
-                return devices;
+            return devices;
+        }
+
+        internal static CRecordDevice FindAssignedDevice(IReadOnlyList<CRecordDevice> devices, SMicConfig assignment)
+        {
+            if (assignment.Channel <= 0)
+            {
+                return null;
+            }
+
+            foreach (var device in devices)
+            {
+                var matches = device.EndpointId != null
+                    ? string.Equals(device.EndpointId, assignment.DeviceDriver, StringComparison.OrdinalIgnoreCase)
+                    : device.Name == assignment.DeviceName && device.Driver == assignment.DeviceDriver;
+                if (matches)
+                {
+                    return assignment.Channel <= device.Channels ? device : null;
+                }
             }
 
             return null;
         }
 
-        private static int _GetPlayerFromMicConfig(string device, string devicedriver, int channel)
+        internal static void ApplyAssignments(IReadOnlyList<CRecordDevice> devices, IReadOnlyList<SMicConfig> assignments)
         {
-            for (var p = 0; p < CSettings.MaxNumPlayer; p++)
+            var assignedDevices = new CRecordDevice[assignments.Count];
+            for (var p = 0; p < assignments.Count; p++)
             {
-                if (CConfig.Config.Record.MicConfig[p].DeviceName == device &&
-                    CConfig.Config.Record.MicConfig[p].DeviceDriver == devicedriver &&
-                    CConfig.Config.Record.MicConfig[p].Channel == channel)
+                assignedDevices[p] = FindAssignedDevice(devices, assignments[p]);
+            }
+
+            foreach (var device in devices)
+            {
+                for (var ch = 0; ch < device.Channels; ch++)
                 {
-                    return p + 1;
+                    var player = 0;
+                    for (var p = 0; p < assignments.Count; p++)
+                    {
+                        if (assignedDevices[p] == device && assignments[p].Channel == ch + 1)
+                        {
+                            player = p + 1;
+                            break;
+                        }
+                    }
+
+                    device.PlayerChannel[ch] = player;
+                }
+            }
+        }
+
+        internal static void SaveAssignments(IReadOnlyList<CRecordDevice> devices, SMicConfig[] assignments)
+        {
+            for (var p = 0; p < assignments.Length; p++)
+            {
+                // Do not discard a saved assignment just because its microphone is unplugged.
+                if (FindAssignedDevice(devices, assignments[p]) != null)
+                {
+                    assignments[p] = default;
                 }
             }
 
-            return 0;
+            foreach (var device in devices)
+            {
+                for (var ch = 0; ch < device.Channels; ch++)
+                {
+                    var player = device.PlayerChannel[ch];
+                    if (player > 0)
+                    {
+                        assignments[player - 1] = new SMicConfig(device, ch + 1);
+                    }
+                }
+            }
         }
     }
 }

@@ -36,20 +36,28 @@ namespace VocaluxeLib.Songs
         private class CSongLoader
         {
             private readonly CSong _Song;
+            private readonly Dictionary<string, bool> _MediaFiles;
             private int _LineNr;
 
-            public CSongLoader(CSong song)
+            public CSongLoader(CSong song, Dictionary<string, bool> mediaFiles = null)
             {
                 _Song = song;
+                _MediaFiles = mediaFiles;
+            }
+
+            private bool _MediaExists(string name)
+            {
+                var exists = File.Exists(Path.Combine(_Song.Folder, name));
+                if (_MediaFiles != null)
+                {
+                    _MediaFiles[name] = exists;
+                }
+
+                return exists;
             }
 
             public bool InitPaths(string filePath)
             {
-                if (!File.Exists(filePath))
-                {
-                    return false;
-                }
-
                 _Song.Folder = Path.GetDirectoryName(filePath);
                 if (_Song.Folder == null)
                 {
@@ -194,7 +202,7 @@ namespace VocaluxeLib.Songs
                                 break;
                             case "MP3":
                             case "AUDIO":
-                                if (File.Exists(Path.Combine(_Song.Folder, value)))
+                                if (_MediaExists(value))
                                 {
                                     _Song.Audio = value;
                                     headerFlags |= EHeaderFlags.MP3;
@@ -207,7 +215,7 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "INSTRUMENTAL":
-                                if (File.Exists(Path.Combine(_Song.Folder, value)))
+                                if (_MediaExists(value))
                                 {
                                     _Song.Instrumental = value;
                                     headerFlags |= EHeaderFlags.Instrumental;
@@ -221,7 +229,7 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "VOCALS":
-                                if (File.Exists(Path.Combine(_Song.Folder, value)))
+                                if (_MediaExists(value))
                                 {
                                     _Song.Vocals = value;
                                     headerFlags |= EHeaderFlags.Vocals;
@@ -298,7 +306,7 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "COVER":
-                                if (File.Exists(Path.Combine(_Song.Folder, value)))
+                                if (_MediaExists(value))
                                 {
                                     _Song.Cover = value;
                                 }
@@ -309,7 +317,7 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "BACKGROUND":
-                                if (File.Exists(Path.Combine(_Song.Folder, value)))
+                                if (_MediaExists(value))
                                 {
                                     _Song.BackgroundFileNames.Add(value);
                                 }
@@ -321,7 +329,7 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "VIDEO":
-                                if (File.Exists(Path.Combine(_Song.Folder, value)))
+                                if (_MediaExists(value))
                                 {
                                     _Song.Video = value;
                                 }
@@ -550,7 +558,7 @@ namespace VocaluxeLib.Songs
                 sr.Dispose();
                 _Song._CheckFiles();
 
-                CBase.DataBase.GetDataBaseSongInfos(_Song.Artist, _Song.Title, out _Song.NumPlayed, out _Song.DateAdded, out _Song.DataBaseSongId);
+                _Song.RefreshDatabaseInfo();
 
                 //Before saving this tags to .txt: Check, if ArtistSorting and Artist are equal, then don't save this tag.
                 if (string.IsNullOrEmpty(_Song.ArtistSorting))

@@ -389,24 +389,7 @@ namespace Vocaluxe.Screens
 
             if (_CheckMicConfig())
             {
-                for (var p = 0; p < CConfig.Config.Record.MicConfig.Length; p++)
-                {
-                    CConfig.Config.Record.MicConfig[p].Channel = 0;
-                }
-
-                foreach (var device in _Devices)
-                {
-                    for (var ch = 0; ch < (uint)device.Channels; ++ch)
-                    {
-                        if (device.PlayerChannel[ch] > 0)
-                        {
-                            CConfig.Config.Record.MicConfig[device.PlayerChannel[ch] - 1].Channel = ch + 1;
-                            CConfig.Config.Record.MicConfig[device.PlayerChannel[ch] - 1].DeviceName = device.Name;
-                            CConfig.Config.Record.MicConfig[device.PlayerChannel[ch] - 1].DeviceDriver = device.Driver;
-                        }
-                    }
-                }
-
+                CRecord.SaveAssignments(_Devices, CConfig.Config.Record.MicConfig);
                 CConfig.SaveConfig();
             }
 
@@ -563,18 +546,10 @@ namespace Vocaluxe.Screens
                 return;
             }
 
-            if (CConfig.Config.Record.MicConfig[0].Channel <= 0)
+            var assignedDevice = CRecord.FindAssignedDevice(_Devices, CConfig.Config.Record.MicConfig[0]);
+            if (assignedDevice != null)
             {
-                return;
-            }
-
-            for (var i = 0; i < _Devices.Count; i++)
-            {
-                if (_Devices[i].Name == CConfig.Config.Record.MicConfig[0].DeviceName && _Devices[i].Driver == CConfig.Config.Record.MicConfig[0].DeviceDriver)
-                {
-                    device = i;
-                    return;
-                }
+                device = _Devices.IndexOf(assignedDevice);
             }
         }
 

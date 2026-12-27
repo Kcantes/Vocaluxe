@@ -17,6 +17,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 namespace VocaluxeLib.Songs
@@ -326,6 +327,26 @@ namespace VocaluxeLib.Songs
         public int RemoveEmptyLines()
         {
             return _Lines.RemoveAll(line => line.NoteCount == 0);
+        }
+
+        internal void WriteCachedData(BinaryWriter writer)
+        {
+            writer.Write(_Lines.Count);
+            foreach (var line in _Lines)
+            {
+                line.WriteCachedData(writer);
+            }
+        }
+
+        internal static CVoice ReadCachedData(BinaryReader reader)
+        {
+            var voice = new CVoice();
+            for (var i = reader.ReadInt32(); i > 0; i--)
+            {
+                voice._Lines.Add(CSongLine.ReadCachedData(reader));
+            }
+
+            return voice;
         }
     }
 }

@@ -319,8 +319,13 @@ namespace VocaluxeLib.Songs
 
         public static CSong LoadSong(string filePath)
         {
+            return LoadSong(filePath, null);
+        }
+
+        internal static CSong LoadSong(string filePath, Dictionary<string, bool> mediaFiles)
+        {
             var song = new CSong();
-            var loader = new CSongLoader(song);
+            var loader = new CSongLoader(song, mediaFiles);
             return loader.InitPaths(filePath) && loader.ReadHeader() ? song : null;
         }
 
@@ -393,9 +398,14 @@ namespace VocaluxeLib.Songs
 
         private void _CheckFiles()
         {
+            if (Cover != "" && BackgroundFileNames.Count > 0)
+            {
+                return;
+            }
+
+            var files = CHelper.ListImageFiles(Folder);
             if (Cover == "")
             {
-                var files = CHelper.ListImageFiles(Folder);
                 foreach (var file in files)
                 {
                     if (file.ContainsIgnoreCase("[CO]") &&
@@ -408,7 +418,6 @@ namespace VocaluxeLib.Songs
 
             if (BackgroundFileNames.Count == 0)
             {
-                var files = CHelper.ListImageFiles(Folder);
                 foreach (var file in files)
                 {
                     if (file.ContainsIgnoreCase("[BG]") &&

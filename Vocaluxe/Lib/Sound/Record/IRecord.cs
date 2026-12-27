@@ -24,15 +24,17 @@ namespace Vocaluxe.Lib.Sound.Record
         public readonly int Id;
         public readonly string Name;
         public readonly string Driver;
+        public readonly string EndpointId;
 
         public readonly int Channels;
         public int[] PlayerChannel;
 
-        public CRecordDevice(int id, string name, string driver, int channels)
+        public CRecordDevice(int id, string name, string driver, int channels, string endpointId = null)
         {
             Id = id;
             Name = name;
             Driver = driver;
+            EndpointId = endpointId;
             Channels = channels;
             PlayerChannel = new int[channels];
         }
@@ -44,13 +46,11 @@ namespace Vocaluxe.Lib.Sound.Record
         public string DeviceDriver;
         public int Channel;
 
-        // ReSharper disable UnusedParameter.Local
-        public SMicConfig(int dummy)
-            // ReSharper restore UnusedParameter.Local
+        public SMicConfig(CRecordDevice device, int channel)
         {
-            DeviceName = string.Empty;
-            DeviceDriver = string.Empty;
-            Channel = 0;
+            DeviceName = device.Name;
+            DeviceDriver = device.EndpointId ?? device.Driver;
+            Channel = channel;
         }
     }
 

@@ -16,6 +16,7 @@
 #endregion
 
 using System;
+using System.IO;
 using System.Linq;
 
 namespace VocaluxeLib.Songs
@@ -119,6 +120,42 @@ namespace VocaluxeLib.Songs
             }
 
             VisibleInTimeLine = FirstNoteBeat >= startBeat && LastNoteBeat <= endBeat;
+        }
+
+        internal void WriteCachedData(BinaryWriter writer)
+        {
+            writer.Write(_StartBeat);
+            writer.Write(_EndBeat);
+            writer.Write(VisibleInTimeLine);
+            writer.Write(_Notes.Count);
+            foreach (var note in _Notes)
+            {
+                writer.Write(note.StartBeat);
+                writer.Write(note.Duration);
+                writer.Write(note.RawTone);
+                writer.Write((byte)note.Type);
+                writer.Write(note.Text);
+            }
+        }
+
+        internal static CSongLine ReadCachedData(BinaryReader reader)
+        {
+            var line = new CSongLine
+            {
+                _StartBeat = reader.ReadInt32(),
+                _EndBeat = reader.ReadInt32(),
+                VisibleInTimeLine = reader.ReadBoolean()
+            };
+            for (var i = reader.ReadInt32(); i > 0; i--)
+            {
+                var beat = reader.ReadInt32();
+                var duration = reader.ReadInt32();
+                var tone = reader.ReadInt32();
+                var type = (ENoteType)reader.ReadByte();
+                line._Notes.Add(new CSongNote(beat, duration, tone, reader.ReadString(), type));
+            }
+
+            return line;
         }
         #endregion Methods
     }

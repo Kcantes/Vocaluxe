@@ -72,3 +72,9 @@ GitHub Wiki:    https://github.com/Vocaluxe/Vocaluxe/wiki
 GitHub Issues Tracker:  https://github.com/Kcantes/Vocaluxe/issues
 Translations:   https://www.transifex.com/projects/p/vocaluxe/
 Song-Database (USDB):   http://usdb.animux.de/
+
+### Large song libraries and microphone setup
+
+The first launch parses the song charts and creates `SongLibrary.cache` in Vocaluxe's data folder, next to `Config.xml`. Later launches reuse parsed charts when their size, modification time and media references still match. New and changed charts are parsed, and removed charts are dropped. You can delete the cache with the game closed to force a rebuild. To avoid waiting for every cover before reaching the menu, set cover loading to **Dynamic** in the theme options.
+
+On Windows, new configurations use NAudio (WASAPI). In the recording options, assign each microphone to a player once. Vocaluxe remembers the Windows endpoint ID, so two microphones with the same name can keep separate assignments across launches. Unplugged microphones stay in the saved configuration. If Windows assigns a new endpoint ID after a USB port or driver change, assign that microphone again. Existing PortAudio configurations can switch by setting `<RecordLib>NAudio</RecordLib>` in `Config.xml` with the game closed, then reassigning the microphones once.

@@ -16,6 +16,7 @@
 #endregion
 
 using System.Collections.Generic;
+using System.IO;
 
 namespace VocaluxeLib.Songs
 {
@@ -58,6 +59,23 @@ namespace VocaluxeLib.Songs
             public void Reset()
             {
                 _Names.Clear();
+            }
+
+            internal void WriteCachedData(BinaryWriter writer)
+            {
+                writer.Write(_Names.Count);
+                foreach (var name in _Names)
+                {
+                    writer.Write(name ?? "");
+                }
+            }
+
+            internal void ReadCachedData(BinaryReader reader)
+            {
+                for (var i = reader.ReadInt32(); i > 0; i--)
+                {
+                    _Names.Add(reader.ReadString());
+                }
             }
         }
 
@@ -153,6 +171,25 @@ namespace VocaluxeLib.Songs
             foreach (var voice in _Voices)
             {
                 voice.SetMedley(startBeat, endBeat);
+            }
+        }
+
+        internal void WriteCachedData(BinaryWriter writer)
+        {
+            VoiceNames.WriteCachedData(writer);
+            writer.Write(_Voices.Count);
+            foreach (var voice in _Voices)
+            {
+                voice.WriteCachedData(writer);
+            }
+        }
+
+        internal void ReadCachedData(BinaryReader reader)
+        {
+            VoiceNames.ReadCachedData(reader);
+            for (var i = reader.ReadInt32(); i > 0; i--)
+            {
+                _Voices.Add(CVoice.ReadCachedData(reader));
             }
         }
     }

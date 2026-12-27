@@ -50,7 +50,8 @@ namespace Vocaluxe.Lib.Sound.Record.NAudio
                         using (device)
                         using (var client = device.CreateAudioClient())
                         {
-                            _Devices.Add(new CRecordDevice(_Devices.Count, device.FriendlyName, device.ID, client.MixFormat.Channels));
+                            var endpointId = device.ID;
+                            _Devices.Add(new CRecordDevice(_Devices.Count, device.FriendlyName, endpointId, client.MixFormat.Channels, endpointId));
                         }
                     }
                     catch (Exception e)

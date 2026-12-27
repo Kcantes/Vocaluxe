@@ -410,6 +410,7 @@ namespace Vocaluxe.Base
 
         public static void LoadSongs()
         {
+            CSongLibraryCache cache = null;
             using (CBenchmark.Time("Load Songs"))
             {
                 SongsLoaded = false;
@@ -420,7 +421,7 @@ namespace Vocaluxe.Base
 
                 using (CBenchmark.Time("List Songs"))
                 {
-                    var fileSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var fileSet = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
                     foreach (var path in CConfig.SongFolders)
                     {
@@ -438,9 +439,8 @@ namespace Vocaluxe.Base
                     files = fileSet;
                 }
 
-                using (CBenchmark.Time("Read TXTs"))
+                using (CBenchmark.Time("Read song charts"))
                 {
-                    var fileList = files.ToList();
                     var bag = new ConcurrentBag<CSong>();
                     var options = new ParallelOptions
                     {
@@ -450,17 +450,22 @@ namespace Vocaluxe.Base
                     CDataBase.BeginSongInfoCache();
                     try
                     {
-                        Parallel.ForEach(fileList, options, file =>
+                        if (CConfig.Config.Debug.SaveModifiedSongs != EOffOn.TR_CONFIG_ON)
+                        {
+                            cache = new CSongLibraryCache(Path.Combine(CSettings.DataFolder, "SongLibrary.cache"), typeof(CSongs).Module.ModuleVersionId);
+                        }
+
+                        Parallel.ForEach(files, options, file =>
                         {
                             try
                             {
-                                var song = CSong.LoadSong(file);
+                                var song = cache == null ? CSong.LoadSong(file) : cache.LoadSong(file);
                                 if (song == null)
                                 {
                                     return;
                                 }
 
-                                if (song.LoadNotes())
+                                if (cache != null || song.LoadNotes())
                                 {
                                     bag.Add(song);
                                     Interlocked.Increment(ref _NumSongsLoaded);
@@ -475,6 +480,11 @@ namespace Vocaluxe.Base
                     finally
                     {
                         CDataBase.EndSongInfoCache();
+                    }
+
+                    if (cache != null)
+                    {
+                        CLog.Information("Restored {CacheHits} of {SongCount} songs from the library cache.", CLog.Params(cache.Hits, bag.Count));
                     }
 
                     var id = 0;
@@ -509,6 +519,8 @@ namespace Vocaluxe.Base
                     _LoadCoversAsync();
                     break;
             }
+
+            cache?.Save();
         }
 
         private static void _LoadCoversAsync()
