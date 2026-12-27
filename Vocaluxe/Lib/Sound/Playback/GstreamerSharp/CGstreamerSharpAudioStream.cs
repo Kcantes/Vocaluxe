@@ -407,7 +407,10 @@ namespace Vocaluxe.Lib.Sound.Playback.GstreamerSharp
                     GException error;
                     string debug;
                     msg.ParseError(out error, out debug);
-                    CLog.Error("Gstreamer error: message" + error.Message + ", code" + error.Code + " ,debug information" + debug);
+                    CLog.Error("GStreamer could not play {AudioFile}: {ErrorMessage} ({Code}). {DebugInfo}",
+                        CLog.Params(_Medium, error.Message, error.Code, debug));
+                    _IsFinished = true;
+                    msg.Dispose();
                     return false;
                 case MessageType.DurationChanged:
                     _UpdateDuration();

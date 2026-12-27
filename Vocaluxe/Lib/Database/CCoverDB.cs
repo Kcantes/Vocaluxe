@@ -83,9 +83,18 @@ namespace Vocaluxe.Lib.Database
                 return false;
             }
 
-            var fileInfo = new FileInfo(coverPath);
-            var fileSize = fileInfo.Length;
-            var lastWrite = fileInfo.LastWriteTimeUtc.Ticks;
+            long fileSize, lastWrite;
+            try
+            {
+                var fileInfo = new FileInfo(coverPath);
+                fileSize = fileInfo.Length;
+                lastWrite = fileInfo.LastWriteTimeUtc.Ticks;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                CLog.Warning(e, "Could not read cover file {CoverPath}.", CLog.Params(coverPath));
+                return false;
+            }
 
             var cachedData = _ReadCachedCover(coverPath, fileSize, lastWrite, maxSize);
             if (cachedData != null)

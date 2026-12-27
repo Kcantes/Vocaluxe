@@ -77,4 +77,6 @@ Song-Database (USDB):   http://usdb.animux.de/
 
 The first launch parses the song charts and creates `SongLibrary.cache` in Vocaluxe's data folder, next to `Config.xml`. Later launches reuse parsed charts when their size, modification time and media references still match. New and changed charts are parsed, and removed charts are dropped. You can delete the cache with the game closed to force a rebuild. To avoid waiting for every cover before reaching the menu, set cover loading to **Dynamic** in the theme options.
 
+Charts with no playable notes or an invalid tempo are skipped. If a song's main audio cannot be opened, its preview is skipped and singing advances to the next song, if any. The game log identifies the affected file.
+
 On Windows, new configurations use NAudio (WASAPI). In the recording options, assign each microphone to a player once. Vocaluxe remembers the Windows endpoint ID, so two microphones with the same name can keep separate assignments across launches. Unplugged microphones stay in the saved configuration. If Windows assigns a new endpoint ID after a USB port or driver change, assign that microphone again. Existing PortAudio configurations can switch by setting `<RecordLib>NAudio</RecordLib>` in `Config.xml` with the game closed, then reassigning the microphones once.

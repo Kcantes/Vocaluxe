@@ -56,6 +56,11 @@ namespace VocaluxeLib.Songs
                 return exists;
             }
 
+            private static bool _TryParseTiming(string value, out float timing)
+            {
+                return CHelper.TryParse(value, out timing) && float.IsFinite(timing);
+            }
+
             public bool InitPaths(string filePath)
             {
                 _Song.Folder = Path.GetDirectoryName(filePath);
@@ -112,11 +117,10 @@ namespace VocaluxeLib.Songs
                 _Song.Preview.StartTime = 0;
 
                 var headerFlags = new EHeaderFlags();
-                StreamReader sr = null;
                 _LineNr = 0;
                 try
                 {
-                    sr = new StreamReader(filePath, _Song.Encoding, true);
+                    using var sr = new StreamReader(filePath, _Song.Encoding, true);
                     while (!sr.EndOfStream)
                     {
                         var line = sr.ReadLine();
@@ -169,7 +173,6 @@ namespace VocaluxeLib.Songs
                                     }
 
                                     sr.Dispose();
-                                    sr = null;
                                     _Song.Encoding = newEncoding;
                                     return ReadHeader(true);
                                 }
@@ -243,9 +246,9 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "BPM":
-                                if (CHelper.TryParse(value, out _Song.Bpm))
+                                if (_TryParseTiming(value, out var bpm) && bpm > 0f && float.IsFinite(bpm * _BpmFactor))
                                 {
-                                    _Song.Bpm *= _BpmFactor;
+                                    _Song.Bpm = bpm * _BpmFactor;
                                     headerFlags |= EHeaderFlags.Bpm;
                                 }
                                 else
@@ -295,9 +298,9 @@ namespace VocaluxeLib.Songs
                                 _Song._Comment += value;
                                 break;
                             case "GAP":
-                                if (CHelper.TryParse(value, out _Song.Gap))
+                                if (_TryParseTiming(value, out var gap))
                                 {
-                                    _Song.Gap /= 1000f;
+                                    _Song.Gap = gap / 1000f;
                                 }
                                 else
                                 {
@@ -340,7 +343,11 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "VIDEOGAP":
-                                if (!CHelper.TryParse(value, out _Song.VideoGap))
+                                if (_TryParseTiming(value, out var videoGap))
+                                {
+                                    _Song.VideoGap = videoGap;
+                                }
+                                else
                                 {
                                     CLog.CSongLog.Warning("[{SongFileName}] Invalid videogap: {Value}", CLog.Params(_Song.FileName, value));
                                 }
@@ -354,16 +361,20 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "START":
-                                if (!CHelper.TryParse(value, out _Song.Start))
+                                if (_TryParseTiming(value, out var start))
+                                {
+                                    _Song.Start = start;
+                                }
+                                else
                                 {
                                     CLog.CSongLog.Warning("[{SongFileName}] Invalid start: {Value}", CLog.Params(_Song.FileName, value));
                                 }
 
                                 break;
                             case "END":
-                                if (CHelper.TryParse(value, out _Song.End))
+                                if (_TryParseTiming(value, out var end))
                                 {
-                                    _Song.End /= 1000f;
+                                    _Song.End = end / 1000f;
                                 }
                                 else
                                 {
@@ -372,8 +383,9 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "PREVIEWSTART":
-                                if (CHelper.TryParse(value, out _Song.Preview.StartTime) && _Song.Preview.StartTime >= 0f)
+                                if (_TryParseTiming(value, out var previewStart) && previewStart >= 0f)
                                 {
+                                    _Song.Preview.StartTime = previewStart;
                                     _Song.Preview.Source = EDataSource.Tag;
                                 }
                                 else
@@ -383,10 +395,10 @@ namespace VocaluxeLib.Songs
 
                                 break;
                             case "PREVIEW":
-                                if (CHelper.TryParse(value, out _Song.Preview.StartTime) && _Song.Preview.StartTime >= 0f)
+                                if (_TryParseTiming(value, out var previewMs) && previewMs >= 0f)
                                 {
                                     //This is stored in ms not like PREVIEWSTART!
-                                    _Song.Preview.StartTime /= 1000f;
+                                    _Song.Preview.StartTime = previewMs / 1000f;
                                     _Song.Preview.Source = EDataSource.Tag;
                                 }
                                 else
@@ -421,7 +433,7 @@ namespace VocaluxeLib.Songs
                                 if ((headerFlags & EHeaderFlags.Bpm) != 0)
                                 {
                                     int endTime;
-                                    if (int.TryParse(value, out endTime) || endTime < 0)
+                                    if (int.TryParse(value, out endTime) && endTime >= 0)
                                     {
                                         _Song.ShortEnd.EndBeat = (int)CBase.Game.GetBeatFromTime(endTime / 1000f, _Song.Bpm, _Song.Gap);
                                         _Song.ShortEnd.Source = EDataSource.Tag;
@@ -542,20 +554,15 @@ namespace VocaluxeLib.Songs
                         _Song.Medley.FadeOutTime = CBase.Settings.GetDefaultMedleyFadeOutTime();
                     }
                     #endregion check medley tags
+
+                    _Song.Encoding = sr.CurrentEncoding;
                 }
                 catch (Exception e)
                 {
-                    if (sr != null)
-                    {
-                        sr.Dispose();
-                    }
-
-                    CLog.CSongLog.Error(e, "[{SongFileName}] Error reading txt header with Message: {ExceptionMessage}", CLog.Params(e.Message, _Song.FileName));
+                    CLog.CSongLog.Error(e, "[{SongFileName}] Error reading txt header with Message: {ExceptionMessage}", CLog.Params(_Song.FileName, e.Message));
                     return false;
                 }
 
-                _Song.Encoding = sr.CurrentEncoding;
-                sr.Dispose();
                 _Song._CheckFiles();
 
                 _Song.RefreshDatabaseInfo();
@@ -686,10 +693,9 @@ namespace VocaluxeLib.Songs
 
                 var changesMade = new CAutoChanges();
 
-                StreamReader sr = null;
                 try
                 {
-                    sr = new StreamReader(filePath, _Song.Encoding, true);
+                    using var sr = new StreamReader(filePath, _Song.Encoding, true);
 
                     _Song.Notes.Reset();
 
@@ -744,7 +750,6 @@ namespace VocaluxeLib.Songs
                                     }
 
                                     CLog.CSongLog.Error("[{SongFileName}] Invalid note found (in line {LineNr}): {noteData}", CLog.Params(_Song.FileName, _LineNr, noteData));
-                                    sr.Dispose();
                                     return false;
                                 }
 
@@ -753,7 +758,6 @@ namespace VocaluxeLib.Songs
                                 {
                                     CLog.CSongLog.Error("[{SongFileName}] Invalid note found (non-numeric values) (in line {LineNr}): {noteData}",
                                         CLog.Params(_Song.FileName, _LineNr, noteData));
-                                    sr.Dispose();
                                     return false;
                                 }
 
@@ -851,7 +855,6 @@ namespace VocaluxeLib.Songs
                                 {
                                     CLog.CSongLog.Error("[{SongFileName}] Invalid line break found (No beat) (in line {LineNr}): {LineBreakData}",
                                         CLog.Params(_Song.FileName, _LineNr, lineBreakData));
-                                    sr.Dispose();
                                     return false;
                                 }
 
@@ -859,7 +862,6 @@ namespace VocaluxeLib.Songs
                                 {
                                     CLog.CSongLog.Error("[{SongFileName}] Invalid line break found (Non-numeric value) (in line {LineNr}): {LineBreakData}",
                                         CLog.Params(_Song.FileName, _LineNr, lineBreakData));
-                                    sr.Dispose();
                                     return false;
                                 }
 
@@ -917,6 +919,12 @@ namespace VocaluxeLib.Songs
                         }
                     }
 
+                    if (_Song.Notes.VoiceCount == 0)
+                    {
+                        CLog.CSongLog.Error("[{SongFileName}] No playable notes found", CLog.Params(_Song.FileName));
+                        return false;
+                    }
+
                     for (var i = 0; i < _Song.Notes.VoiceCount; i++)
                     {
                         var voice = _Song.Notes.GetVoice(i);
@@ -930,7 +938,6 @@ namespace VocaluxeLib.Songs
                         if (voice.NumLines == 0)
                         {
                             CLog.CSongLog.Error("[{SongFileName}] No notes found for P{VoiceNr}", CLog.Params(_Song.FileName, i + 1));
-                            sr.Dispose();
                             return false;
                         }
 
@@ -940,15 +947,9 @@ namespace VocaluxeLib.Songs
                 catch (Exception e)
                 {
                     CLog.CSongLog.Error(e, "[{SongFileName}] An unhandled exception occured: {ExceptionMessage}", CLog.Params(_Song.FileName, e.Message));
-                    if (sr != null)
-                    {
-                        sr.Dispose();
-                    }
-
                     return false;
                 }
 
-                sr.Dispose();
                 try
                 {
                     _Song._CalcMedley();

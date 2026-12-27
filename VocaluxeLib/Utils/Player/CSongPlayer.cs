@@ -161,6 +161,11 @@ namespace VocaluxeLib.Utils.Player
             lock (_lock)
             {
                 Load(audioFile, position, autoplay);
+                if (!SoundLoaded)
+                {
+                    return;
+                }
+
                 _Song = song;
                 if (loadVideo)
                 {

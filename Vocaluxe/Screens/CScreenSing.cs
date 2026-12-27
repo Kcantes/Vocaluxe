@@ -668,7 +668,7 @@ namespace Vocaluxe.Screens
         public override bool UpdateGame()
         {
             var finish = false;
-            if (CSound.IsPlaying(_CurrentStream) || CSound.IsPaused(_CurrentStream))
+            if (!CSound.IsFinished(_CurrentStream) && (CSound.IsPlaying(_CurrentStream) || CSound.IsPaused(_CurrentStream)))
             {
                 _CurrentTime = CSound.GetPosition(_CurrentStream);
 
@@ -1488,7 +1488,7 @@ namespace Vocaluxe.Screens
         private void _StartSong()
         {
             var song = CGame.GetSong();
-            if (song == null)
+            if (song == null || _CurrentStream < 0)
             {
                 return;
             }
@@ -1953,25 +1953,34 @@ namespace Vocaluxe.Screens
             _Texts[_TextSongName].Text = songname;
             _Texts[_TextPauseSongName].Text = rounds > 1 ? song.Title + " (" + CGame.RoundNr + "/" + rounds + ")" : song.Title;
             _Texts[_TextPauseArtist].Text = song.Artist;
+
+            var useInstrumental = CGame.AudioMode != EAudioMode.TR_AUDIOMODE_NORMAL;
+            var audioFile = useInstrumental ? song.GetInstrumental() : song.GetMP3();
+            var effect = !useInstrumental && CConfig.Config.Sound.KaraokeEffect == EOffOn.TR_CONFIG_ON ? EAudioEffect.Karaoke : EAudioEffect.None;
+            _CurrentStream = CSound.Load(audioFile, false, true, effect);
+            if (_CurrentStream < 0)
+            {
+                CLog.Warning("Skipping song because its audio could not be opened: {AudioFile}.", CLog.Params(audioFile));
+                return;
+            }
+
+            if (CGame.AudioMode == EAudioMode.TR_AUDIOMODE_VOCALS)
+            {
+                var vocalsFile = song.GetVocals();
+                _CurrentStreamVocals = CSound.Load(vocalsFile, false, true, EAudioEffect.None);
+                if (_CurrentStreamVocals < 0)
+                {
+                    CLog.Warning("Could not open vocals {AudioFile}; playing the instrumental track only.", CLog.Params(vocalsFile));
+                }
+                else
+                {
+                    CSound.SetStreamVolume(_CurrentStreamVocals, CConfig.VocalsVolume);
+                    CSound.SetPosition(_CurrentStreamVocals, song.Start);
+                }
+            }
+
             _Statics[_StaticPauseCover].Texture = song.CoverTextureSmall;
             _Statics[_StaticPauseCover].Aspect = EAspect.Crop;
-
-            if (CGame.AudioMode == EAudioMode.TR_AUDIOMODE_INSTRUMENTAL || CGame.AudioMode == EAudioMode.TR_AUDIOMODE_KARAOKE)
-            {
-                _CurrentStream = CSound.Load(song.GetInstrumental(), false, true, EAudioEffect.None);
-            }
-            else if (CGame.AudioMode == EAudioMode.TR_AUDIOMODE_VOCALS)
-            {
-                _CurrentStream = CSound.Load(song.GetInstrumental(), false, true, EAudioEffect.None);
-                _CurrentStreamVocals = CSound.Load(song.GetVocals(), false, true, EAudioEffect.None);
-                CSound.SetStreamVolume(_CurrentStreamVocals, CConfig.VocalsVolume);
-                CSound.SetPosition(_CurrentStreamVocals, song.Start);
-            }
-            else
-            {
-                _CurrentStream = CSound.Load(song.GetMP3(), false, true, CConfig.Config.Sound.KaraokeEffect == EOffOn.TR_CONFIG_ON ? EAudioEffect.Karaoke : EAudioEffect.None);
-            }
-
             CSound.SetStreamVolume(_CurrentStream, 100);
             CSound.SetPosition(_CurrentStream, song.Start);
             _CurrentTime = song.Start;

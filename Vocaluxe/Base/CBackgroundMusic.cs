@@ -21,6 +21,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using VocaluxeLib;
 using VocaluxeLib.Draw;
+using VocaluxeLib.Log;
 using VocaluxeLib.Songs;
 using VocaluxeLib.Utils.Player;
 
@@ -416,27 +417,40 @@ namespace Vocaluxe.Base
             }
 
             //Change song position only if song is changed or near to end
-            var songChanged = _CurPlayer.SongId != song.Id;
+            var songChanged = !IsPlayingPreview || _PreviewPlayer.SongId != song.Id || !_PreviewPlayer.SoundLoaded;
             if (!songChanged && _CurPlayer.Position + 30 < _CurPlayer.Length)
             {
                 return;
             }
 
-            _PreviewPlayer.Load(song);
+            _PreviewPlayer.Load(song, song.GetMP3(), CConfig.Config.Video.VideoPreview == EOffOn.TR_CONFIG_ON);
 
             lock (_PreviewStartHelperTaskLock)
             {
+                _PreviewStartWaitCounter = 0;
+                if (!_PreviewPlayer.SoundLoaded)
+                {
+                    _PreviewStartHelperTask = null;
+                    _CurPlayer = _BGPlayer;
+                    CSound.SetGlobalVolume(CConfig.BackgroundMusicVolume);
+                    Play();
+                    CLog.Warning("Could not play preview for {SongFilePath}.", CLog.Params(song.GetMP3()));
+                    return;
+                }
+
                 _PreviewStartHelperTask = new Task(() =>
                 {
                     var length = _PreviewPlayer.Length;
-                    if (length < 1)
+                    if (!float.IsFinite(length) || length < 1)
                     {
                         length = 30; // If length is unknow or invalid assume a length of 30s
                     }
 
-                    if (start < 0)
+                    if (!float.IsFinite(start) || start < 0)
                     {
-                        start = song.Preview.Source == EDataSource.None ? length / 4f : song.Preview.StartTime;
+                        var taggedStart = song.Preview.StartTime;
+                        start = song.Preview.Source != EDataSource.None && float.IsFinite(taggedStart) && taggedStart >= 0
+                            ? taggedStart : length / 4f;
                     }
 
                     if (start > length - 5f)
@@ -462,6 +476,12 @@ namespace Vocaluxe.Base
             if (!IsPlayingPreview)
             {
                 return;
+            }
+
+            lock (_PreviewStartHelperTaskLock)
+            {
+                _PreviewStartHelperTask = null;
+                _PreviewStartWaitCounter = 0;
             }
 
             Stop();

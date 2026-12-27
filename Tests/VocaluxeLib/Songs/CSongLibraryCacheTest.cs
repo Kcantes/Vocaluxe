@@ -155,6 +155,45 @@ namespace Tests.VocaluxeLib.Songs
 
         private CSongLibraryCache _Open() => new(_CacheFile, _Build);
 
+        [TestCase("0")]
+        [TestCase("-20")]
+        [TestCase("9999999999999999999999999999999999999999")]
+        public void RejectsChartsWithUnusableTempo(string bpm)
+        {
+            File.WriteAllText(_Chart, File.ReadAllText(_Chart).Replace("#BPM:100", "#BPM:" + bpm, StringComparison.Ordinal));
+            Assert.That(_Open().LoadSong(_Chart), Is.Null);
+        }
+
+        [Test]
+        public void IgnoresOverflowingOptionalTimingsWithoutLosingValidPreview()
+        {
+            const string overflow = "9999999999999999999999999999999999999999";
+            var chart = File.ReadAllText(_Chart).Replace("#PREVIEWSTART:4.5",
+                $"#PREVIEWSTART:4.5\n#PREVIEW:{overflow}\n#START:{overflow}\n#VIDEOGAP:{overflow}\n#END:{overflow}\n#GAP:{overflow}",
+                StringComparison.Ordinal);
+            File.WriteAllText(_Chart, chart);
+
+            var song = _Open().LoadSong(_Chart);
+            Assert.That(song, Is.Not.Null);
+            Assert.That(song.Preview.StartTime, Is.EqualTo(4.5f));
+            Assert.That(new[] { song.Start, song.End, song.Gap, song.VideoGap }, Is.All.Zero);
+        }
+
+        [Test]
+        public void RejectsChartWithoutNotesEvenWhenCalculationIsDisabled()
+        {
+            File.WriteAllText(_Chart, """
+                #TITLE:No notes
+                #ARTIST:Artist
+                #BPM:100
+                #AUDIO:audio.mp3
+                #CALCMEDLEY:OFF
+                #ENDSHORT:1000
+                E
+                """);
+            Assert.That(_Open().LoadSong(_Chart), Is.Null);
+        }
+
         private sealed class CTestDatabase : IDataBase
         {
             public int NumPlayed;

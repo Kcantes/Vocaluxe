@@ -149,7 +149,6 @@ namespace Vocaluxe.Screens
         private readonly List<string> _ButtonsJoker = new List<string>();
         private readonly List<string> _TextsPlayer = new List<string>();
         private ESongOptionsView _CurSongOptionsView;
-        private readonly List<EGameMode> _AvailableGameModes;
         private SScreenSongOptions _Sso;
 
         private CStatic _DragAndDropCover;
@@ -211,7 +210,6 @@ namespace Vocaluxe.Screens
 
         public CScreenSong()
         {
-            _AvailableGameModes = new List<EGameMode>();
         }
 
         public override void Init()
@@ -314,7 +312,6 @@ namespace Vocaluxe.Screens
             _Playlist.Init();
             _Playlist.Visible = false;
 
-            _AvailableGameModes.Clear();
             _AddStatic(_DragAndDropCover);
         }
 
@@ -1455,20 +1452,11 @@ namespace Vocaluxe.Screens
 
         private void _StartSong(int songNr)
         {
-            if (CSongs.IsInCategory && songNr >= 0)
+            if (CSongs.IsInCategory && CBase.Songs.GetVisibleSong(songNr) is { } song)
             {
                 SetStaticSelectedCategoryIndex(CBase.Songs.GetCurrentCategoryIndex());
-                setStaticSelectedSongId(CSongs.VisibleSongs[songNr].Id);
-
-                EGameMode gm;
-                if (_AvailableGameModes.Count >= _SelectSlides[_SelectSlideOptionsMode].Selection)
-                {
-                    gm = _AvailableGameModes[_SelectSlides[_SelectSlideOptionsMode].Selection];
-                }
-                else
-                {
-                    gm = CSongs.VisibleSongs[songNr].IsDuet ? EGameMode.TR_GAMEMODE_DUET : EGameMode.TR_GAMEMODE_NORMAL;
-                }
+                setStaticSelectedSongId(song.Id);
+                var gm = _GetSelectedGameMode(song);
 
                 _AudioMode = _SelectSlides[_SelectSlideOptionsAudioMode].SelectedTag >= 0 ? (EAudioMode)_SelectSlides[_SelectSlideOptionsAudioMode].SelectedTag : EAudioMode.TR_AUDIOMODE_NORMAL;
                 _PlayerSelect = (EPlayerSelect)_SelectSlides[_SelectSlideOptionsPlayerSelect].Selection;
@@ -2043,35 +2031,31 @@ namespace Vocaluxe.Screens
             }
         }
 
-        private void _CheckAndAddGameMode(EGameMode gameMode)
+        private EGameMode _GetSelectedGameMode(CSong song)
         {
-            if (CSongs.VisibleSongs[_SongMenu.GetPreviewSongNr()].IsGameModeAvailable(gameMode))
-            {
-                _SelectSlides[_SelectSlideOptionsMode].AddValue(Enum.GetName(typeof(EGameMode), gameMode), null, (int)gameMode);
-                _AvailableGameModes.Add(gameMode);
-            }
+            var requested = (EGameMode)_SelectSlides[_SelectSlideOptionsMode].SelectedTag;
+            return song.IsGameModeAvailable(requested) ? requested :
+                song.IsDuet ? EGameMode.TR_GAMEMODE_DUET : EGameMode.TR_GAMEMODE_NORMAL;
         }
 
         private void _ShowSongOptionsSong()
         {
-            var lastMode = EGameMode.TR_GAMEMODE_NORMAL;
-            if (_AvailableGameModes.Count > 0)
+            var currentSong = CBase.Songs.GetVisibleSong(_SongMenu.GetPreviewSongNr());
+            if (currentSong == null)
             {
-                lastMode = _AvailableGameModes[_SelectSlides[_SelectSlideOptionsMode].Selection];
+                return;
             }
 
-            _AvailableGameModes.Clear();
-            _SelectSlides[_SelectSlideOptionsMode].Clear();
-            _CheckAndAddGameMode(EGameMode.TR_GAMEMODE_NORMAL);
-            _CheckAndAddGameMode(EGameMode.TR_GAMEMODE_DUET);
-            _CheckAndAddGameMode(EGameMode.TR_GAMEMODE_SHORTSONG);
-            _CheckAndAddGameMode(EGameMode.TR_GAMEMODE_MEDLEY);
+            var modes = _SelectSlides[_SelectSlideOptionsMode];
+            var lastMode = _GetSelectedGameMode(currentSong);
+            modes.Clear();
+            foreach (var gameMode in currentSong.AvailableGameModes.OrderBy(mode => mode == EGameMode.TR_GAMEMODE_MEDLEY))
+            {
+                modes.AddValue(gameMode.ToString(), tag: (int)gameMode);
+            }
 
-            //Set SelectSlide-Selection to last selected game-mode if possible
-            _SelectSlides[_SelectSlideOptionsMode].SelectedTag = (int)lastMode;
-
+            modes.SelectedTag = (int)lastMode;
             _SelectSlides[_SelectSlideOptionsAudioMode].Clear();
-            var currentSong = CSongs.VisibleSongs[_SongMenu.GetPreviewSongNr()];
 
             if (currentSong.HasInstrumental())
             {
@@ -2272,32 +2256,23 @@ namespace Vocaluxe.Screens
 
         private void _OpenAndAddPlaylistAction()
         {
+            var song = CBase.Songs.GetVisibleSong(_SongMenu.GetPreviewSongNr());
+            if (song == null)
+            {
+                return;
+            }
+
+            var gm = _GetSelectedGameMode(song);
             if (_Playlist.ActivePlaylistId != _SelectSlides[_SelectSlideOptionsPlaylistAdd].SelectedTag &&
                 _SelectSlides[_SelectSlideOptionsPlaylistAdd].SelectedTag != -1)
             {
-                //Open an existing playlist and add song
-                //Check selected game-mode
-                EGameMode gm;
-                if (_AvailableGameModes.Count >= _SelectSlides[_SelectSlideOptionsMode].Selection)
-                {
-                    gm = _AvailableGameModes[_SelectSlides[_SelectSlideOptionsMode].Selection];
-                }
-                else if (CSongs.VisibleSongs[_SongMenu.GetPreviewSongNr()].IsDuet)
-                {
-                    gm = EGameMode.TR_GAMEMODE_DUET;
-                }
-                else
-                {
-                    gm = EGameMode.TR_GAMEMODE_NORMAL;
-                }
-
                 //Check if Playlist really exists
                 if (_SelectSlides[_SelectSlideOptionsPlaylistAdd].SelectedTag >= 0)
                 {
                     _Playlist.ActivePlaylistId = _SelectSlides[_SelectSlideOptionsPlaylistAdd].SelectedTag;
 
                     //Add song to playlist
-                    CPlaylists.AddSong(_Playlist.ActivePlaylistId, CSongs.VisibleSongs[_SongMenu.GetPreviewSongNr()].Id, gm);
+                    CPlaylists.AddSong(_Playlist.ActivePlaylistId, song.Id, gm);
 
                     //Open playlist
                     _OpenPlaylist(_Playlist.ActivePlaylistId);
@@ -2307,27 +2282,11 @@ namespace Vocaluxe.Screens
             }
             else if (_SelectSlides[_SelectSlideOptionsPlaylistAdd].SelectedTag == -1)
             {
-                //Create a new playlist and add song
-                //Check selected game-mode
-                EGameMode gm;
-                if (_AvailableGameModes.Count >= _SelectSlides[_SelectSlideOptionsMode].Selection)
-                {
-                    gm = _AvailableGameModes[_SelectSlides[_SelectSlideOptionsMode].Selection];
-                }
-                else if (CSongs.VisibleSongs[_SongMenu.GetPreviewSongNr()].IsDuet)
-                {
-                    gm = EGameMode.TR_GAMEMODE_DUET;
-                }
-                else
-                {
-                    gm = EGameMode.TR_GAMEMODE_NORMAL;
-                }
-
                 //Create new playlist
                 _Playlist.ActivePlaylistId = CPlaylists.NewPlaylist(CLanguage.Translate("TR_SCREENSONG_NEWPLAYLIST"));
 
                 //Add song to playlist
-                CPlaylists.AddSong(_Playlist.ActivePlaylistId, CSongs.VisibleSongs[_SongMenu.GetPreviewSongNr()].Id, gm);
+                CPlaylists.AddSong(_Playlist.ActivePlaylistId, song.Id, gm);
 
                 //Open playlist
                 _OpenPlaylist(_Playlist.ActivePlaylistId);
@@ -2338,23 +2297,7 @@ namespace Vocaluxe.Screens
             }
             else
             {
-                //Add song to loaded playlist
-                //Check selected game-mode
-                EGameMode gm;
-                if (_AvailableGameModes.Count >= _SelectSlides[_SelectSlideOptionsMode].Selection)
-                {
-                    gm = _AvailableGameModes[_SelectSlides[_SelectSlideOptionsMode].Selection];
-                }
-                else if (CSongs.VisibleSongs[_SongMenu.GetPreviewSongNr()].IsDuet)
-                {
-                    gm = EGameMode.TR_GAMEMODE_DUET;
-                }
-                else
-                {
-                    gm = EGameMode.TR_GAMEMODE_NORMAL;
-                }
-
-                CPlaylists.AddSong(_Playlist.ActivePlaylistId, CSongs.VisibleSongs[_SongMenu.GetPreviewSongNr()].Id, gm);
+                CPlaylists.AddSong(_Playlist.ActivePlaylistId, song.Id, gm);
                 _Playlist.UpdatePlaylist();
                 _Playlist.ScrollToBottom();
             }

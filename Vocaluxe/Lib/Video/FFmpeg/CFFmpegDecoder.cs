@@ -332,7 +332,7 @@ namespace Vocaluxe.Lib.Video.FFmpeg
                 _Frame = ffmpeg.av_frame_alloc();
             }
 
-            return true;
+            return _Packet != null && _Frame != null;
         }
 
         private bool _ProbeHardwareFrame(AVStream* stream)
@@ -419,20 +419,37 @@ namespace Vocaluxe.Lib.Video.FFmpeg
                 }
 
                 _OutputPixelFormat = OutputYuv ? AVPixelFormat.AV_PIX_FMT_YUV420P : AVPixelFormat.AV_PIX_FMT_BGRA;
-                _EnsureBuffer(ffmpeg.av_image_get_buffer_size(_OutputPixelFormat, Width, Height, 1));
-                BufferSize = ffmpeg.av_image_get_buffer_size(_OutputPixelFormat, Width, Height, 1);
-                ffmpeg.av_image_fill_arrays(ref _ImageData, ref _ImageLineSize, (byte*)Buffer, _OutputPixelFormat, Width, Height, 1);
+                var bufferSize = ffmpeg.av_image_get_buffer_size(_OutputPixelFormat, Width, Height, 1);
+                if (bufferSize <= 0)
+                {
+                    return false;
+                }
+
+                _EnsureBuffer(bufferSize);
+                if (ffmpeg.av_image_fill_arrays(ref _ImageData, ref _ImageLineSize, (byte*)Buffer, _OutputPixelFormat, Width, Height, 1) < 0)
+                {
+                    return false;
+                }
+
+                BufferSize = bufferSize;
                 _UpdateColorRows(AVColorSpace.AVCOL_SPC_UNSPECIFIED, false);
                 return true;
             }
 
             SamplesPerSecond = _CodecContext->sample_rate;
             ChannelCount = _CodecContext->ch_layout.nb_channels;
+            if (SamplesPerSecond <= 0 || ChannelCount <= 0)
+            {
+                return false;
+            }
 
-            AVChannelLayout layout;
+            AVChannelLayout layout = default;
             if (_CodecContext->ch_layout.order != AVChannelOrder.AV_CHANNEL_ORDER_UNSPEC)
             {
-                ffmpeg.av_channel_layout_copy(&layout, &_CodecContext->ch_layout);
+                if (ffmpeg.av_channel_layout_copy(&layout, &_CodecContext->ch_layout) < 0)
+                {
+                    return false;
+                }
             }
             else
             {
